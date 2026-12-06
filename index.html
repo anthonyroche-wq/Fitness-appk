@@ -73,7 +73,7 @@ input,textarea{width:100%;min-height:48px;border-radius:14px;border:1.5px solid 
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const FDEF=()=>({setup:false,diet:'alles',meals:4,time:20,budget:'normal',intol:[],no:[],kitchen:['Hausmannskost','Asiatisch','Italienisch','Mexikanisch','Mediterran'],swap:{},por:{},eat:{}});
 const DEF=()=>({prof:null,plan:null,xp:0,streak:0,fin:{},sets:{},adj:{},swap:{},best:{},totalReps:0,form:[],weights:[],prog:0,checks:0,food:FDEF(),shop:[],target:null});
-const BUILD='w1',KEY='ff_build_'+BUILD,PKEY='ff_profile';let S;
+const BUILD='w2',KEY='ff_build_'+BUILD,PKEY='ff_profile';let S;
 try{S=JSON.parse(localStorage.getItem(KEY));if(!S){S=DEF();const P=JSON.parse(localStorage.getItem(PKEY)||'null');if(P&&P.prof){S.prof=P.prof;S.plan=P.plan;S.target=P.target||null;S.food=Object.assign(FDEF(),P.food||{},{swap:{},por:{},eat:{}})}}
  Object.keys(localStorage).filter(k=>/^ff/.test(k)&&k!=KEY&&k!=PKEY).forEach(k=>localStorage.removeItem(k))}catch(e){S=DEF()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PKEY,JSON.stringify({prof:S.prof,plan:S.plan,target:S.target,food:S.food}))}catch(e){}};
@@ -348,7 +348,7 @@ function rest(s,last){clearInterval(restT);restNext=!!last;$('restSkip').textCon
 let restNext=false;$('restSkip').onclick=()=>{const n=restNext;rest(0);if(n)closeEx()};
 
 /* ---------- FORMCHECK ---------- */
-const FC=[['Liegestütz','push','Handy seitlich auf den Boden stellen'],['Kniebeuge','squat','Handy seitlich auf Hüfthöhe'],['Ausfallschritt','lunge','Handy seitlich, ganzer Körper im Bild'],['Plank','plank','Handy seitlich auf den Boden'],['Bulgarian Split Squat','lunge','Handy seitlich, ganzer Körper im Bild'],['Rumänisches Kreuzheben','hinge','Handy seitlich auf Hüfthöhe'],['Schulterdrücken','press','Handy von vorne, Oberkörper im Bild']];
+const FC=[['Liegestütz','push','Handy vor dir auf den Boden, Kopf zur Kamera'],['Kniebeuge','squat','Handy vor dir auf Hüfthöhe, frontal'],['Ausfallschritt','lunge','Handy seitlich, ganzer Körper im Bild'],['Plank','plank','Handy seitlich auf den Boden'],['Bulgarian Split Squat','lunge','Handy seitlich, ganzer Körper im Bild'],['Rumänisches Kreuzheben','hinge','Handy seitlich auf Hüfthöhe'],['Schulterdrücken','press','Handy von vorne, Oberkörper im Bild']];
 const FIX={push:[['Hüfte sinkt in den letzten Wiederholungen ab','Bauch und Po fester anspannen'],['Ellenbogen gehen zu weit nach außen','Ellenbogen ca. 45° zum Körper'],['Nicht ganz tief genug','Brust bis kurz über den Boden']],squat:[['Knie kippen beim Hochkommen nach innen','Knie aktiv nach außen drücken'],['Fersen heben leicht ab','Gewicht auf die ganze Fußsohle'],['Oberkörper kippt etwas nach vorne','Brust aufrecht halten']],lunge:[['Vorderes Knie wandert nach innen','Knie über dem mittleren Zeh halten'],['Schritt etwas zu kurz','Größerer Schritt nach vorne']],plank:[['Hüfte zu hoch','Po absenken bis zur geraden Linie'],['Kopf hängt','Blick zum Boden, Nacken lang']],hinge:[['Rücken rundet sich unten','Nur so tief, wie der Rücken gerade bleibt'],['Hanteln zu weit vom Körper','Hanteln an den Beinen entlang']],press:[['Leichtes Hohlkreuz','Bauch und Po anspannen'],['Arme nicht ganz gestreckt','Oben ganz durchdrücken']]};
 R.form=()=>{$('t-form').innerHTML=`<p class="mut" style="margin:0">KI-Trainer</p><h1>Formcheck</h1><p class="mut">Übung wählen, Handy aufstellen, 5–10 Wiederholungen filmen. Die KI schaut sich deine Bewegung an und sagt dir, woran du arbeiten musst.</p>
  ${FC.map(([n,a,h],i)=>{const l=S.form.filter(f=>f.n==n).pop();return`<button class="card li" data-fc="${i}"><div class="ic" style="background:color-mix(in srgb,var(--acc) 12%,transparent)">${miniIcon(a)}</div><div style="flex:1"><b>${n}</b><div class="mut sm">${h}</div></div>${l?`<span class="pill">${l.s}/100</span>`:'<svg viewBox="0 0 24 24" width="22" fill="none" stroke="var(--mut)" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'}</button>`}).join('')}
@@ -358,7 +358,7 @@ let stream=null,fcEx=null;
 function openFC(i){fcEx=FC[i];const [n,a,h]=fcEx;$('fc').classList.add('on');$('fc').scrollTop=0;
  $('fcBody').innerHTML=`<div class="row sb"><button class="b g" id="fcX">‹ Zurück</button><span class="pill">Live-Tracking</span></div><h1 style="margin:14px 0 4px">${n}</h1><p class="mut" style="margin:0 0 12px">${a=='plank'?'Halte die Position. Die App misst live, wie gerade dein Körper ist.':'Mach deine Wiederholungen vor der Kamera. Nach jeder Wiederholung siehst du sofort, wie sauber sie war.'}</p>
  <div id="cam"><video id="vid" playsinline muted style="display:none"></video><canvas id="ov"></canvas><div id="cue" style="display:none"></div></div>
- <div class="card"><h3>So stellst du das Handy auf</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">${[['M4 18h16M8 18V8l4-4 4 4v10',h],['M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4','2–3 m Abstand, ganzer Körper im Bild'],['M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M12 8a4 4 0 100 8 4 4 0 000-8z','Gutes Licht'],['M5 12l5 5L20 7','Ruhiges Tempo']].map(([d,t])=>`<div style="display:flex;gap:10px;align-items:center"><span class="ic" style="width:38px;height:38px;border-radius:12px"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="var(--pri)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span><span class="sm">${t}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>So stellst du das Handy auf</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">${[['M4 18h16M8 18V8l4-4 4 4v10',h],['M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',a=='push'?'ca. 1 m Abstand, Kopf, Schultern und Arme im Bild':a=='squat'?'ca. 2 m Abstand, ganzer Körper im Bild':'2–3 m Abstand, ganzer Körper im Bild'],['M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M12 8a4 4 0 100 8 4 4 0 000-8z','Gutes Licht'],['M5 12l5 5L20 7','Ruhiges Tempo']].map(([d,t])=>`<div style="display:flex;gap:10px;align-items:center"><span class="ic" style="width:38px;height:38px;border-radius:12px"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="var(--pri)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span><span class="sm">${t}</span></div>`).join('')}</div></div>
  <div id="fcCtl"><button class="b w a" id="camOn">Live-Kamera starten</button><button class="b g w" id="galOn" style="margin-top:8px">Video analysieren</button></div>
  ${S.form.filter(f=>f.n==n).length?`<div class="card"><h3>Deine letzten Checks</h3>${S.form.filter(f=>f.n==n).slice(-5).reverse().map(f=>`<div class="row sb" style="min-height:38px"><span class="mut sm">${f.d}</span><span class="sm">${f.r||0} Wdh</span><b>${f.s} %</b></div>`).join('')}</div>`:''}`;
  $('fcX').onclick=closeFC;$('camOn').onclick=askCam;$('galOn').onclick=()=>$('vgal').click();drawDemo(a)}
@@ -366,10 +366,10 @@ function askCam(){modal(`<div style="width:64px;height:64px;margin:0 auto 10px;b
 $('vgal').onchange=()=>{const f=$('vgal').files[0];$('vgal').value='';if(f&&fcEx)openLive(f)};
 
 /* ---- MediaPipe Pose ---- */
-const MPV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MPM='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const MPV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MPM='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 let PL=null,plP=null;
 function loadPose(){if(PL)return Promise.resolve(PL);if(plP)return plP;plP=(async()=>{let m=null,e0;for(const u of [MPV+'/vision_bundle.mjs',MPV+'/+esm']){try{m=await import(u);if(m&&m.PoseLandmarker)break}catch(e){e0=e}}if(!m||!m.PoseLandmarker)throw e0||new Error('import');
- const fs=await m.FilesetResolver.forVisionTasks(MPV+'/wasm'),o=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+ const fs=await m.FilesetResolver.forVisionTasks(MPV+'/wasm'),o=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.3,minTrackingConfidence:.3});
  try{PL=await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){PL=await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}return PL})();plP.catch(()=>{plP=null});return plP}
 
 /* ---- Bewegungslogik ---- */
@@ -377,10 +377,13 @@ const LM={nose:0,sh:[11,12],el:[13,14],wr:[15,16],hip:[23,24],kn:[25,26],an:[27,
 const A3=(a,b,c)=>{if(!a||!b||!c)return null;const u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],d=Math.hypot(...u)*Math.hypot(...v);return d?Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/d)))*180/Math.PI:null};
 const lin=(v,a,b)=>Math.max(0,Math.min(100,(v-a)/(b-a)*100));
 const EXC={
- push:{prim:'elbow',rest:'high',hi:150,lo:105,live:m=>m.line!=null&&m.line<150?['hip']:[],
-  score(r){const dep=lin(r.minPrim,135,90),line=r.minLine==null?80:lin(r.minLine,140,168),tempo=r.dur>=1.1?100:r.dur>=.7?75:50,s=Math.round(.45*dep+.4*line+.15*tempo);
-   const c=line<70?(r.sag?'Hüfte hängt durch – Bauch und Po anspannen':'Po zu hoch – Körper in eine Linie'):dep<70?'Tiefer runter – Brust bis kurz über den Boden':tempo<75?'Langsamer runter, 2 Sekunden':s>=90?'Perfekt! Genau so weiter':'Gut! Körper schön gerade halten';return{s,c,bad:line<70?['hip']:dep<70?['el']:[]}}},
- squat:{prim:'knee',rest:'high',hi:160,lo:115,live:m=>m.lean!=null&&m.lean>55?['sh']:[],
+ push:{prim:'fp',ratio:true,live:m=>[...(m.flare!=null&&m.flare>2.2?['el']:[]),...(m.tilt!=null&&m.tilt>.2?['sh']:[])],
+  score(r){const rr=r.minPrim/r.top,dep=lin(rr,.78,.45),fl=r.maxFlare==null?80:lin(r.maxFlare,2.4,1.6),sym=r.maxTilt==null?80:lin(r.maxTilt,.28,.08),tempo=r.dur>=1.1?100:r.dur>=.7?75:50,s=Math.round(.45*dep+.3*fl+.15*sym+.1*tempo);
+   const c=dep<70?'Tiefer runter – Brust Richtung Boden':fl<70?'Ellenbogen enger am Körper halten':sym<70?'Gleichmäßig drücken, Schultern gerade':tempo<75?'Langsamer runter, 2 Sekunden':s>=90?'Perfekt! Genau so weiter':'Gut! Bauch fest anspannen';return{s,c,bad:dep<70?['sh']:fl<70?['el']:sym<70?['sh']:[]}}},
+ squat:{prim:'fs',ratio:true,live:m=>m.valg!=null&&m.valg<.8?['kn']:[],
+  score(r){const rr=r.minPrim/r.top,dep=lin(rr,.55,.25),vg=r.minValg==null?80:lin(r.minValg,.7,.95),tempo=r.dur>=1.2?100:r.dur>=.8?75:50,s=Math.round(.55*dep+.35*vg+.1*tempo);
+   const c=dep<70?'Tiefer in die Hocke – Po nach hinten unten':vg<70?'Knie nach außen drücken':tempo<75?'Langsamer runter gehen':s>=90?'Super tief und sauber!':'Gut! Gewicht auf den Fersen';return{s,c,bad:dep<70?['hip']:vg<70?['kn']:[]}}},
+ squatSide:{prim:'knee',rest:'high',hi:160,lo:115,live:m=>m.lean!=null&&m.lean>55?['sh']:[],
   score(r){const dep=lin(r.minPrim,130,90),up=r.maxLean==null?80:lin(r.maxLean,70,40),tempo=r.dur>=1.2?100:r.dur>=.8?75:50,s=Math.round(.5*dep+.35*up+.15*tempo);
    const c=dep<70?'Tiefer in die Hocke – Oberschenkel waagerecht':up<70?'Brust aufrecht halten, Blick nach vorne':tempo<75?'Langsamer runter gehen':s>=90?'Super tief und sauber!':'Gut! Gewicht auf den Fersen';return{s,c,bad:dep<70?['kn']:up<70?['sh']:[]}}},
  lunge:{prim:'knee',rest:'high',hi:155,lo:120,live:m=>m.lean!=null&&m.lean>30?['sh']:[],
@@ -390,11 +393,14 @@ const EXC={
  press:{prim:'elbow',rest:'low',hi:150,lo:100,live:()=>[],
   score(r){const ext=lin(r.maxPrim,140,168),s=Math.round(.75*ext+.25*(r.dur>=1?100:70));const c=ext<70?'Arme oben ganz durchstrecken':s>=90?'Perfekt gestreckt!':'Gut! Bauch fest, kein Hohlkreuz';return{s,c,bad:ext<70?['el']:[]}}},
  plank:{hold:true,live:m=>m.line!=null&&m.line<158?['hip']:[]}};
-function measures(lm,W,H){const vis=i=>lm[i]&&(lm[i].visibility??1),side=['sh','el','wr','hip','kn','an'].reduce((s,k)=>s+vis(LM[k][0])-vis(LM[k][1]),0)>=0?0:1,P={};
+function measures(lm,W,H){const gp=i=>lm[i]&&(lm[i].visibility??1)>.3?[lm[i].x*W,lm[i].y*H]:null,dd=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):null,av=(a,b)=>a&&b?(a[1]+b[1])/2:a?a[1]:b?b[1]:null;const vis=i=>lm[i]&&(lm[i].visibility??1),side=['sh','el','wr','hip','kn','an'].reduce((s,k)=>s+vis(LM[k][0])-vis(LM[k][1]),0)>=0?0:1,P={};
  ['sh','el','wr','hip','kn','an'].forEach(k=>{const p=lm[LM[k][side]];P[k]=p&&(p.visibility??1)>.35?[p.x*W,p.y*H]:null});
  const m={P,side,elbow:A3(P.sh,P.el,P.wr),knee:A3(P.hip,P.kn,P.an),hipA:A3(P.sh,P.hip,P.kn),line:A3(P.sh,P.hip,P.an||P.kn),lean:P.sh&&P.hip?Math.atan2(Math.abs(P.sh[0]-P.hip[0]),P.hip[1]-P.sh[1])*180/Math.PI:null,sag:false};
  const end=P.an||P.kn;if(P.sh&&P.hip&&end){const t=(P.hip[0]-P.sh[0])/((end[0]-P.sh[0])||1e-6),y=P.sh[1]+t*(end[1]-P.sh[1]);m.sag=P.hip[1]>y}
- m.ok=!!(P.sh&&P.hip&&(EXC[fcEx[1]].prim?m[EXC[fcEx[1]].prim]!=null:m.line!=null));return m}
+ const lS=gp(11),rS=gp(12),lE=gp(13),rE=gp(14),lW=gp(15),rW=gp(16),lH=gp(23),rH=gp(24),lK=gp(25),rK=gp(26),lA=gp(27),rA=gp(28),sw=dd(lS,rS),hw=dd(lH,rH);
+ if(sw&&sw>W*.04){const sy=av(lS,rS),wy=av(lW,rW);m.fp=wy!=null?Math.max(.05,(wy-sy)/sw):null;const ew=dd(lE,rE);m.flare=ew?ew/sw:null;m.tilt=lS&&rS?Math.abs(lS[1]-rS[1])/sw:null}
+ if(hw&&hw>W*.03){const hy=av(lH,rH),ky=av(lK,rK);m.fs=ky!=null?Math.max(.05,(ky-hy)/hw):null;const kw=dd(lK,rK),aw=dd(lA,rA);m.valg=kw&&aw?kw/aw:null}
+ const pr=EXC[fcEx[1]].prim;m.ok=pr?m[pr]!=null:!!(P.sh&&P.hip&&m.line!=null);return m}
 
 /* ---- Live-Bildschirm ---- */
 let LV=null;
@@ -419,19 +425,23 @@ function countdown(){let c=3;const el=$('lvCd');el.style.display='grid';el.textC
 function say(t){if(!LV||!LV.sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.08;speechSynthesis.speak(u)}catch(e){}}
 function loop(){if(!LV||!LV.on)return;const v=$('lvV'),c=$('lvC');if(!v||!c)return;
  if(v.readyState>=2&&v.videoWidth&&v.currentTime!==LV.lastT){LV.lastT=v.currentTime;const W=v.videoWidth,H=v.videoHeight;if(c.width!=W){c.width=W;c.height=H}
-  let r=null;try{r=PL.detectForVideo(v,performance.now())}catch(e){}const lm=r&&r.landmarks&&r.landmarks[0];const x=c.getContext('2d');x.clearRect(0,0,W,H);
+  let r=null;try{r=PL.detectForVideo(v,performance.now());LV.err=0}catch(e){LV.err=(LV.err||0)+1;if(LV.err>20){$('lvSt').style.display='block';$('lvSt').textContent='Tracking-Fehler: '+String(e&&e.message||e).slice(0,80)}}const lm=r&&r.landmarks&&r.landmarks[0];const x=c.getContext('2d');x.clearRect(0,0,W,H);
   if(lm){const m=measures(lm,W,H);step(m);draw(x,lm,W,H,m)}else{$('lvSt').style.display='block';$('lvSt').textContent='Kein Körper erkannt – ganz ins Bild stellen'}}
  LV.raf=requestAnimationFrame(loop)}
 function draw(x,lm,W,H,m){const X=EXC[LV.a],bad=new Set([...(X.live?X.live(m):[]),...(LV.flash&&performance.now()<LV.flash.t?LV.flash.bad:[])]),lw=Math.max(4,W/160),R=Math.max(7,W/90);
  x.lineCap='round';BONES2.forEach(([i,j])=>{const a=lm[i],b=lm[j];if(!a||!b||(a.visibility??1)<.4||(b.visibility??1)<.4)return;x.beginPath();x.moveTo(a.x*W,a.y*H);x.lineTo(b.x*W,b.y*H);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=lw+4;x.stroke();x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=lw;x.stroke()});
  const key={11:'sh',12:'sh',13:'el',14:'el',15:'wr',16:'wr',23:'hip',24:'hip',25:'kn',26:'kn',27:'an',28:'an'};
  [0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{const p=lm[i];if(!p||(p.visibility??1)<.4)return;const b=bad.has(key[i]);x.beginPath();x.arc(p.x*W,p.y*H,i?R:R*1.5,0,7);x.fillStyle=i?(b?'#ff3d7f':'#10b077'):'rgba(255,255,255,.3)';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();if(b){x.beginPath();x.arc(p.x*W,p.y*H,R*2.2,0,7);x.strokeStyle='rgba(255,61,127,.85)';x.lineWidth=4;x.stroke()}});
- const pr=X.prim||'line',val=m[pr];$('lvAng').textContent=val!=null?({elbow:'Ellenbogen',knee:'Knie',hipA:'Hüfte',line:'Körperlinie'}[pr])+' '+Math.round(val)+'°':''}
-function step(m){const X=EXC[LV.a],st=$('lvSt');if(!m.ok){st.style.display='block';st.textContent='Dreh dich seitlich, ganzer Körper ins Bild';return}st.style.display=LV.count?'none':'block';if(!LV.count){st.textContent='Körper erkannt ✓ – tipp auf Start';return}
+ const pr=X.prim||'line',val=m[pr];$('lvAng').textContent=X.ratio?(LV.top&&val!=null?'Tiefe '+Math.max(0,Math.round((1-val/LV.top)*100))+' %':''):val!=null?({elbow:'Ellenbogen',knee:'Knie',hipA:'Hüfte',line:'Körperlinie'}[pr])+' '+Math.round(val)+'°':''}
+function step(m){const X=EXC[LV.a],st=$('lvSt');if(!m.ok){st.style.display='block';st.textContent=LV.a=='push'?'Kopf, Schultern und Hände ins Bild':LV.a=='squat'?'Frontal stellen, ganzer Körper ins Bild':'Dreh dich seitlich, ganzer Körper ins Bild';return}st.style.display=LV.count?'none':'block';if(!LV.count){st.textContent='Körper erkannt ✓ – tipp auf Start';return}
  const now=performance.now();
  if(X.hold){const good=m.line!=null&&m.line>=150;if(good){LV.hold+=1/30*0+0;}const dt=LV.lastF?Math.min(.2,(now-LV.lastF)/1000):0;LV.lastF=now;if(m.line!=null&&m.line>=140){LV.hold+=dt;(LV.seg=LV.seg||[]).push(m.line)}
   $('cuCount').textContent=Math.floor(LV.hold)+' s';if(LV.hold-LV.lastSeg>=5&&LV.seg&&LV.seg.length){const avg=LV.seg.reduce((a,b)=>a+b,0)/LV.seg.length,s=Math.round(lin(avg,140,172)),c=s>=85?'Perfekte Linie, halten!':m.sag?'Hüfte hängt – Bauch anspannen':'Po etwas runter – gerade Linie';LV.lastSeg=Math.floor(LV.hold);LV.reps.push({s,c});LV.seg=[];showRep(s,c,Math.floor(LV.hold)+' s',s<85?['hip']:[])}return}
- const v=m[X.prim];LV.ema=LV.ema==null?v:LV.ema*.6+v*.4;const a=LV.ema,restHigh=X.rest=='high';
+ const v=m[X.prim];LV.ema=LV.ema==null?v:LV.ema*.6+v*.4;const a=LV.ema;
+ if(X.ratio){if(LV.state=='rest'){LV.top=LV.top==null?a:Math.max(a,LV.top*.997);if(a<LV.top*.8){LV.state='move';LV.cur={t0:now,top:LV.top,minPrim:a,maxFlare:m.flare,maxTilt:m.tilt,minValg:m.valg}}}
+  else{const r=LV.cur;r.minPrim=Math.min(r.minPrim,a);if(m.flare!=null)r.maxFlare=Math.max(r.maxFlare??0,m.flare);if(m.tilt!=null)r.maxTilt=Math.max(r.maxTilt??0,m.tilt);if(m.valg!=null)r.minValg=Math.min(r.minValg??9,m.valg);
+   if(a>r.top*.9){LV.state='rest';if(r.minPrim<r.top*.72){r.dur=(now-r.t0)/1000;const o=X.score(r);LV.reps.push(o);showRep(o.s,o.c,'Wiederholung '+LV.reps.length,o.bad)}}else if(now-r.t0>8000){LV.state='rest';LV.top=a}}return}
+ const restHigh=X.rest=='high';
  const atRest=restHigh?a>=X.hi:a<=X.lo,atTurn=restHigh?a<=X.lo:a>=X.hi;
  if(LV.state=='rest'){if(restHigh?a<X.hi-12:a>X.lo+12){LV.state='move';LV.cur={t0:now,minPrim:a,maxPrim:a,minLine:m.line,maxLean:m.lean,minKnee:m.knee,sag:m.sag,turned:false}}}
  else{const r=LV.cur;r.minPrim=Math.min(r.minPrim,a);r.maxPrim=Math.max(r.maxPrim,a);if(m.line!=null){if(r.minLine==null||m.line<r.minLine){r.minLine=m.line;r.sag=m.sag}}if(m.lean!=null)r.maxLean=Math.max(r.maxLean??0,m.lean);if(m.knee!=null)r.minKnee=Math.min(r.minKnee??999,m.knee);if(atTurn)r.turned=true;
